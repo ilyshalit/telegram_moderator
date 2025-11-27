@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coin Flip API - Тестирование</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .coin {
+            width: 200px;
+            height: 200px;
+            margin: 30px auto;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f5af19 0%, #f12711 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.6s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .coin.flipping {
+            animation: flip 0.6s ease-in-out;
+        }
+
+        @keyframes flip {
+            0% { transform: rotateY(0deg); }
+            50% { transform: rotateY(180deg) scale(1.1); }
+            100% { transform: rotateY(360deg); }
+        }
+
+        .coin-result {
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .multiple-flips {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        input[type="number"] {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            width: 100px;
+            text-align: center;
+        }
+
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-item {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .history {
+            margin-top: 20px;
+            max-height: 150px;
+            overflow-y: auto;
+            text-align: left;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+
+        .history-item {
+            padding: 5px;
+            border-bottom: 1px solid #ddd;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🪙 Coin Flip API</h1>
+        <p class="subtitle">Протестируйте API для бросания монетки</p>
+
+        <div class="coin" id="coin" onclick="flipOnce()">
+            <div class="coin-result" id="coinResult">?</div>
+        </div>
+
+        <div class="buttons">
+            <button onclick="flipOnce()" id="flipBtn">Бросить монетку</button>
+            <button onclick="flipMultiple()" id="flipMultipleBtn">Множественные броски</button>
+        </div>
+
+        <div class="multiple-flips">
+            <div class="input-group">
+                <label for="count">Количество бросков:</label>
+                <input type="number" id="count" min="1" max="100" value="10">
+                <button onclick="flipMultiple()">Бросить</button>
+            </div>
+
+            <div class="results" id="results">
+                <h3>Результаты:</h3>
+                <div id="resultsList"></div>
+                <div class="stats" id="stats"></div>
+            </div>
+        </div>
+
+        <div class="history" id="history" style="display: none;">
+            <strong>История:</strong>
+            <div id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        // API URL - nginx проксирует запросы к бэкенду
+        const API_URL = '';
+        let history = [];
+
+        async function flipOnce() {
+            const coin = document.getElementById('coin');
+            const coinResult = document.getElementById('coinResult');
+            const flipBtn = document.getElementById('flipBtn');
+
+            coin.classList.add('flipping');
+            flipBtn.disabled = true;
+            coinResult.textContent = '...';
+
+            try {
+                const response = await fetch(`${API_URL}/flip`);
+                const data = await response.json();
+                
+                setTimeout(() => {
+                    coinResult.textContent = data.result === 'орел' ? '🦅' : '🪙';
+                    coin.classList.remove('flipping');
+                    flipBtn.disabled = false;
+                    
+                    addToHistory(`Бросок: ${data.result}`);
+                }, 600);
+            } catch (error) {
+                coinResult.textContent = '❌';
+                coin.classList.remove('flipping');
+                flipBtn.disabled = false;
+                showError('Ошибка подключения к API. Убедитесь, что контейнеры запущены');
+            }
+        }
+
+        async function flipMultiple() {
+            const count = parseInt(document.getElementById('count').value);
+            const resultsDiv = document.getElementById('results');
+            const resultsList = document.getElementById('resultsList');
+            const statsDiv = document.getElementById('stats');
+            const flipMultipleBtn = document.getElementById('flipMultipleBtn');
+
+            if (count < 1 || count > 100) {
+                showError('Количество бросков должно быть от 1 до 100');
+                return;
+            }
+
+            flipMultipleBtn.disabled = true;
+            flipMultipleBtn.innerHTML = '<span class="loading"></span> Бросаю...';
+            resultsDiv.classList.remove('show');
+
+            try {
+                const response = await fetch(`${API_URL}/flip/${count}`);
+                const data = await response.json();
+
+                // Показываем результаты
+                resultsList.innerHTML = `<p><strong>Всего бросков:</strong> ${data.count}</p>`;
+                
+                // Показываем статистику
+                statsDiv.innerHTML = `
+                    <div class="stat-item">
+                        <div class="stat-value">${data.statistics.орел}</div>
+                        <div class="stat-label">Орел (${data.statistics.орел_percent}%)</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${data.statistics.решка}</div>
+                        <div class="stat-label">Решка (${data.statistics.решка_percent}%)</div>
+                    </div>
+                `;
+
+                resultsDiv.classList.add('show');
+                addToHistory(`Множественный бросок (${count}): Орел ${data.statistics.орел}, Решка ${data.statistics.решка}`);
+            } catch (error) {
+                showError('Ошибка подключения к API. Убедитесь, что контейнеры запущены');
+            } finally {
+                flipMultipleBtn.disabled = false;
+                flipMultipleBtn.textContent = 'Бросить';
+            }
+        }
+
+        function addToHistory(message) {
+            history.unshift(message);
+            if (history.length > 10) history.pop();
+
+            const historyDiv = document.getElementById('history');
+            const historyList = document.getElementById('historyList');
+            
+            if (history.length > 0) {
+                historyDiv.style.display = 'block';
+                historyList.innerHTML = history.map((item, index) => 
+                    `<div class="history-item">${index + 1}. ${item}</div>`
+                ).join('');
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error';
+            errorDiv.textContent = message;
+            
+            const container = document.querySelector('.container');
+            const existingError = container.querySelector('.error');
+            if (existingError) existingError.remove();
+            
+            container.appendChild(errorDiv);
+            setTimeout(() => errorDiv.remove(), 5000);
+        }
+
+        // Проверка доступности API при загрузке
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                if (data.status === 'healthy') {
+                    console.log('API доступен');
+                }
+            } catch (error) {
+                showError('⚠️ API недоступен. Убедитесь, что контейнеры запущены');
+            }
+        });
+    </script>
+</body>
+</html>
+

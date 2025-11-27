@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  coin-flip-api:
+    build: .
+    container_name: coin-flip-api
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - coin-flip-network
+
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    container_name: coin-flip-nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - coin-flip-api
+    restart: unless-stopped
+    networks:
+      - coin-flip-network
+
+networks:
+  coin-flip-network:
+    driver: bridge
+
